@@ -1,0 +1,3 @@
+CREATE DATABASE user_db;
+CREATE DATABASE book_db;
+CREATE DATABASE borrow_db;
