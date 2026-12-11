@@ -1,0 +1,17 @@
+# Demo image for book-service only (the other microservices stay local).
+# Build context is the repo root because book-service's parent POM lives there.
+#   docker build -f Dockerfile.book-service -t library-book-demo .
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml ./
+COPY book-service/pom.xml book-service/pom.xml
+RUN mvn -q -B -f book-service/pom.xml dependency:go-offline || true
+COPY book-service/src book-service/src
+RUN mvn -q -B -f book-service/pom.xml -DskipTests package
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/book-service/target/*.jar app.jar
+# Render free web services have 512 MB RAM — cap the heap so the JVM fits.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

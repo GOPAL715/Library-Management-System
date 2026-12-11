@@ -1,0 +1,41 @@
+# Render Blueprint — lightweight live demo of the book-service only.
+# Apply: Render Dashboard -> New -> Blueprint -> select this repo -> Apply.
+# Creates a free Postgres database + a free web service running book-service
+# standalone (Eureka disabled, DB connection assembled from the database's
+# host/port/name). Live URL will be https://library-book-service.onrender.com
+# (Render may add a suffix if the name is taken).
+services:
+  - type: web
+    name: library-book-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.book-service
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: EUREKA_CLIENT_ENABLED
+        value: "false"
+      - key: DB_HOST
+        fromDatabase:
+          name: library-book-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: library-book-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: library-book-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: library-book-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: library-book-db
+          property: password
+
+databases:
+  - name: library-book-db
+    plan: free

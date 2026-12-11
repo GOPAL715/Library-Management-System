@@ -1,11 +1,12 @@
 server:
-  port: 8082
+  port: ${PORT:8082}
 
 spring:
   application:
     name: book-service
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/book_db}
+    # DB_URL (full JDBC URL) wins when set; otherwise the URL is assembled from DB_HOST/DB_PORT/DB_NAME.
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:book_db}}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:root123}
     driver-class-name: org.postgresql.Driver
@@ -21,6 +22,9 @@ eureka:
   instance:
     prefer-ip-address: true
   client:
+    # Set EUREKA_CLIENT_ENABLED=false to run this service standalone (e.g. the Render demo),
+    # where no Eureka server exists. Defaults to enabled for local microservices development.
+    enabled: ${EUREKA_CLIENT_ENABLED:true}
     service-url:
       defaultZone: http://localhost:8761/eureka/
 
